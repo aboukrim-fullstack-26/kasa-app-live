@@ -1,7 +1,74 @@
-.card { position: relative; display: flex; flex-direction: column; background: white; border-radius: var(--card-radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .25s ease, box-shadow .25s ease; }
-.card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 0, 0, .08); }
-.media { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: var(--soft); }
-.media img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; }
-.card:hover .media img { transform: scale(1.03); }
-.info { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px 18px; }
-.info h3 { font-size: 16px; font-weight: 600; line-height: 1.3; margin: 0; min-height: 2.6em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* ═══════════════════════════════════════════════════════════
+ * PropertyCard.module.css
+ * Structure : <article><Link.cardLink>image + info</Link><FavoriteButton/></article>
+ * (1 seul lien englobant → conforme WAVE "no redundant link")
+ * ═══════════════════════════════════════════════════════════ */
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .08);
+}
+
+/* Le lien englobe toute la carte (image + info) */
+.cardLink {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+}
+
+.cardLink:focus-visible {
+  outline: 3px solid var(--accent, #c85010);
+  outline-offset: 2px;
+  border-radius: var(--card-radius);
+}
+
+.media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--soft);
+}
+
+.media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .25s ease;
+}
+
+.card:hover .media img {
+  transform: scale(1.03);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px 18px;
+}
+
+.info h3 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+  min-height: 2.6em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

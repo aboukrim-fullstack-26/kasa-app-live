@@ -1,3 +1,16 @@
+/**
+ * @module app/mes-annonces/AnnoncesClient
+ * @description Page de gestion des annonces du propriétaire/admin.
+ * Composant client qui gère la liste, l'ajout, la modification et la
+ * suppression des propriétés. Protégé par ProtectedRoute (rôles owner/admin).
+ *
+ * Fix accessibilité (WAVE) :
+ *  - Ajout d'un <h2> sr-only "Liste de mes annonces" pour combler le saut
+ *    h1 → h3 détecté par WAVE (WCAG 1.3.1 — Info and Relationships)
+ *  - Alt enrichi sur l'image : titre + localisation au lieu du seul titre
+ *  - aria-label descriptifs sur le lien card-media et les boutons
+ *    Modifier/Supprimer pour les lecteurs d'écran (WCAG 2.4.4 — Link Purpose)
+ */
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -68,25 +81,52 @@ function AnnoncesContent() {
             <button className="submit-top" onClick={()=>setEditing('new')}>+ Ajouter un logement</button>
           </div>
           {feedback && <p className={`form-feedback${feedback.type==='error'?' error':''}`}>{feedback.message}</p>}
-          {properties.length===0 && <p className="empty-state">Vous n'avez pas encore d'annonces.</p>}
-          <div className="property-grid">
+          {properties.length===0 && <p className="empty-state">Vous n&apos;avez pas encore d&apos;annonces.</p>}
+          {/* Fix WAVE : <section> + h2 sr-only pour combler la hiérarchie h1 → h2 → h3 */}
+          <section className="property-grid" aria-labelledby="my-listings-heading">
+            <h2 id="my-listings-heading" className="sr-only">Liste de mes annonces</h2>
             {paginated.map(p => (
               <article key={p.id} className="property-card">
-                <Link className="card-media" href={`/propriete/${p.slug?p.slug+'-'+p.id:generateSlug(p.title,p.id)}`}>
-                  {p.cover && <Image src={p.cover} alt={p.title} fill style={{objectFit:'cover'}} />}
+                <Link
+                  className="card-media"
+                  href={`/propriete/${p.slug?p.slug+'-'+p.id:generateSlug(p.title,p.id)}`}
+                  aria-label={`Voir ${p.title}${p.location ? ' — ' + p.location : ''}`}
+                >
+                  {p.cover && (
+                    <Image
+                      src={p.cover}
+                      alt={`${p.title}${p.location ? ', logement à louer à ' + p.location : ''}`}
+                      fill
+                      style={{objectFit:'cover'}}
+                    />
+                  )}
                 </Link>
                 <div className="card-info">
                   <h3>{p.title}</h3>
                   <p className="muted">{p.location}</p>
                   <p className="price"><strong>{p.price_per_night||0}€</strong><span> / nuit</span></p>
                   <div style={{display:'flex',gap:8,marginTop:8}}>
-                    <button className="primary-btn" onClick={()=>setEditing(p)} style={{fontSize:12,padding:'8px 14px'}}>Modifier</button>
-                    <button className="primary-btn" onClick={()=>handleDelete(p.id)} style={{fontSize:12,padding:'8px 14px',background:'var(--muted)'}}>Supprimer</button>
+                    <button
+                      className="primary-btn"
+                      onClick={()=>setEditing(p)}
+                      style={{fontSize:12,padding:'8px 14px'}}
+                      aria-label={`Modifier l'annonce ${p.title}`}
+                    >
+                      Modifier
+                    </button>
+                    <button
+                      className="primary-btn"
+                      onClick={()=>handleDelete(p.id)}
+                      style={{fontSize:12,padding:'8px 14px',background:'var(--muted)'}}
+                      aria-label={`Supprimer l'annonce ${p.title}`}
+                    >
+                      Supprimer
+                    </button>
                   </div>
                 </div>
               </article>
             ))}
-          </div>
+          </section>
           <Pagination total={properties.length} page={page} perPage={perPage} onChange={setPage} />
         </>
       )}
@@ -269,7 +309,7 @@ function PropertyForm({ initial, token, userId, onDone, onCancel, setFeedback })
           {/* ── Colonne droite bas : hôte ── */}
           <section className="form-card">
             <div className="field">
-              <label htmlFor="f-host">Nom de l'hôte</label>
+              <label htmlFor="f-host">Nom de l&apos;hôte</label>
               <input id="f-host" value={hostName} onChange={e=>setHostName(e.target.value)} />
             </div>
             <ImageField label="Photo de profil" value={hostPicture} onChange={setHostPicture} token={token} purpose="user-picture" linkText="Ajouter une image" />
