@@ -3,6 +3,10 @@
  * @description Grille de favoris filtrée via le FavoritesContext.
  * Utilise le Context (et non localStorage directement) pour lire
  * les IDs favoris, conformément au backlog Sprint 1.
+ *
+ * Fix accessibilité (WAVE) :
+ *  - Ajout d'un <h2> "Logements favoris" sr-only pour combler le saut h1 → h3
+ *    (PropertyCard utilise <h3> en interne pour le titre du logement).
  */
 'use client';
 
@@ -29,7 +33,9 @@ export default function FavoritesGrid({ properties }) {
   }
 
   return (
-    <section className="property-grid" aria-label="Logements favoris">
+    <section className="property-grid" aria-labelledby="favorites-heading">
+      {/* h2 sr-only pour combler la hiérarchie h1 → h2 → h3 (WCAG 1.3.1) */}
+      <h2 id="favorites-heading" className="sr-only">Logements favoris</h2>
       {filtered.map((property) => (
         <PropertyCard key={property.id} property={property} />
       ))}
